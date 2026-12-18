@@ -1,0 +1,19 @@
+{
+  "id": "d00dd00dd00dd00dd00dd00dd00dd00d",
+  "trade_no": "DEMODEMODEMODEMODEMODEMODEMODEMO",
+  "quote": {
+    "resource_id": "d00dd00dd00dd00dd00dd00dd00dd00d",
+    "order": "PCabcdabcdabcdabcdabcdabcdabcd",
+    "tier": "basic",
+    "currency": "CNY",
+    "amount": "0.20",
+    "service": "PayCheck 单次付款链路验证",
+    "renewal": false,
+    "automatic_retry": false,
+    "pay_before": "2000-01-01T01:15:00+00:00"
+  },
+  "http_status": 200,
+  "validation": "eyJ2YWxpZGF0ZWQiOnRydWUsInJlc291cmNlX2lkIjoiZDAwZGQwMGRkMDBkZDAwZGQwMGRkMDBkZDAwZGQwMGQiLCJ0cmFkZV9ubyI6IkRFTU9ERU1PREVNT0RFTU9ERU1PREVNT0RFTU9ERU1PIiwic2hhMjU2IjoiNTBlMzE0NTk2NzNiZGI0NWVkNGMzMDhiZjhjNTM0NjZhNDFlNmM3NDhkZTQyYWE3NGU1NjEzZDg2NDI3OWEzYyJ9",
+  "sha256": "50e31459673bdb45ed4c308bf8c53466a41e6c748de42aa74e5613d864279a3c",
+  "body_b64": "eyJyZXNvdXJjZV9pZCI6ImQwMGRkMDBkZDAwZGQwMGRkMDBkZDAwZGQwMGRkMDBkIiwib3JkZXIiOiJQQ2FiY2RhYmNkYWJjZGFiY2RhYmNkYWJjZGFiY2QiLCJ0aWVyIjoiYmFzaWMiLCJjdXJyZW5jeSI6IkNOWSIsImFtb3VudCI6IjAuMjAiLCJzdGF0dXMiOiJ2ZXJpZmllZCIsInZlcmlmaWVkX2F0IjoiMjAwMC0wMS0wMVQwMTowMTowMCswMDowMCIsInNjb3BlIjoiRklDVElPTkFMIE9GRkxJTkUgU0FNUExFIn0="
+}
