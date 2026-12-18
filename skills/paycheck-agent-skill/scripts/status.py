@@ -36,6 +36,7 @@ def available():
         and isinstance(data["methods"], list)
         and "POST" in data["methods"]
         and basic["enabled"] is True
+        and basic["includes_report"] is True
         and basic["amount"] == "0.20"
         and basic["service"] == "PayCheck 单次付款链路验证"
     )
@@ -57,7 +58,7 @@ def main():
         print('{"available": false, "action": "stop"}')
         return 2
     print(
-        '{"available": true, "tier": "basic", "currency": "CNY", "amount": "0.20", "renewal": false}'
+        '{"available": true, "tier": "basic", "currency": "CNY", "amount": "0.20", "renewal": false, "includes_report": true}'
     )
     return 0
 

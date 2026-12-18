@@ -2,7 +2,7 @@
 
 ## 1. 只读状态
 
-`GET https://paycheck.zweblab.top/v1/status` 无需付款。运行技能目录的 `python3 -I -B scripts/status.py`。脚本固定 HTTPS 目标，不携带身份信息，不跟随跳转。退出 0 代表基础档可用、价格为 CNY 0.20 且不续费。退出 2 时停止，不请求报价。
+`GET https://paycheck.zweblab.top/v1/status` 无需付款。运行技能目录的 `python3 -I -B scripts/status.py`。脚本固定 HTTPS 目标，不携带身份信息，不跟随跳转。退出 0 代表基础档可用、价格为 CNY 0.20、含完整报告且不续费。退出 2 时停止，不请求报价。
 
 ## 2. 经授权获取一次报价
 
@@ -26,6 +26,7 @@ Content-Type: application/json
 | service | PayCheck 单次付款链路验证 |
 | resource_id | 等于本次 id |
 | order / pay_before | 非空商户订单号，带时区的截止时间未过期 |
+| includes_report | 新报价必须为 true，0.20 元已含完整报告 |
 | renewal / automatic_retry | 均为 false |
 
 ## 3. 本人确认后付款一次
@@ -47,6 +48,10 @@ Content-Type: application/json
 | body_b64 | 原始响应体字节按标准 Base64 编码，禁止先解析、重排或转码 |
 
 核对输入不含 Payment-Proof。仅退出 0 且 receipt_match 为 true 可报告“已收到与原单一致的结果”。脚本检查本地记录和摘要的一致性，不联网验签。输入来源必须独立可信。[无网样例](demo.json) 的测试数据完全虚构，不能用于线上请求。
+
+精确核对后，`report` 会列出报价与验付时间、包含买方等待的耗时、卖方验签及网关核对结果、资源关联方式、买方本地一致性和恢复提示。耗时包含用户操作，无法据此推断网关性能。卖方验签记录来自服务响应，本地脚本只检查一致性。
+
+新报价承诺的报告缺失、内容不完整或时间冲突时，核对失败，禁止重付。升级前保存的旧报价不含 `includes_report` 时，工具仍接受对应的历史收据，绝不补造报告。
 
 ## 5. 失败时保留原单
 

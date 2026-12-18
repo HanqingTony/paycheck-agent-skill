@@ -1,6 +1,7 @@
 """Offline only. All network calls are replaced with local responses."""
 
 import base64
+import hashlib
 import io
 import json
 import runpy
@@ -29,6 +30,7 @@ class StatusTests(unittest.TestCase):
                     "service": "PayCheck 单次付款链路验证",
                     "amount": "0.20",
                     "enabled": True,
+                    "includes_report": True,
                 }
             },
         }
@@ -70,6 +72,8 @@ class StatusTests(unittest.TestCase):
                 self.run_check(json.dumps({**self.data, key: value}).encode()), 2
             )
         for key, value in (
+            ("includes_report", False),
+            ("includes_report", 1),
             ("enabled", False),
             ("enabled", 1),
             ("amount", "1.00"),
@@ -78,6 +82,10 @@ class StatusTests(unittest.TestCase):
             obj = json.loads(json.dumps(self.data))
             obj["plans"]["basic"][key] = value
             self.assertEqual(self.run_check(json.dumps(obj).encode()), 2)
+
+    def test_missing_report_terms(self):
+        del self.data["plans"]["basic"]["includes_report"]
+        self.assertEqual(self.run_check(json.dumps(self.data).encode()), 2)
 
     def test_malformed_or_ambiguous(self):
         good = json.dumps(self.data).encode()
@@ -105,8 +113,45 @@ class ReceiptTests(unittest.TestCase):
             self.assertNotIn(self.demo[key].encode(), result.stdout)
         self.assertNotIn(b"DO_NOT_ECHO", result.stdout)
 
+        return json.loads(result.stdout)
+
+    def repack(self, body):
+        raw = json.dumps(body).encode()
+        packet = dict(self.demo)
+        packet["body_b64"] = base64.b64encode(raw).decode()
+        header = json.loads(base64.urlsafe_b64decode(packet["validation"] + "==="))
+        header["sha256"] = packet["sha256"] = hashlib.sha256(raw).hexdigest()
+        packet["validation"] = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
+        return json.dumps(packet).encode()
+
     def test_demo(self):
-        self.check(DEMO.read_bytes(), 0)
+        result = self.check(DEMO.read_bytes(), 0)
+        self.assertIn("60000", result["report"]["报价至验付"])
+        self.assertEqual(result["report"]["资源关联"], "签名订单绑定")
+
+    def test_report_promised_and_legacy(self):
+        body = json.loads(base64.b64decode(self.demo["body_b64"]))
+        del body["report"]
+        self.check(self.repack(body))
+        del self.demo["quote"]["includes_report"]
+        self.assertNotIn("report", self.check(self.repack(body), 0))
+        self.assertIn("report", self.check(json.dumps(self.demo).encode(), 0))
+
+    def test_reject_false_claims_even_with_matching_digest(self):
+        for name, bad in (("until_verified_ms", 3), ("until_verified_ms", False),
+                          ("quoted_at", "2000-01-01T01:00:00"), ("proof_active", 1),
+                          ("signature", "RSA"), ("resource", "other"), ("trade", "repeat"),
+                          ("amount", "local"), ("order", None), ("includes_buyer_wait", False),
+                          ("recovery", " ")):
+            body = json.loads(base64.b64decode(self.demo["body_b64"]))
+            body["report"][name] = bad
+            self.check(self.repack(body))
+
+    def test_gateway_binding_never_echoes_external_text(self):
+        body = json.loads(base64.b64decode(self.demo["body_b64"]))
+        body["report"].update(resource="gateway", recovery="DO_NOT_ECHO")
+        result = self.check(self.repack(body), 0)
+        self.assertEqual(result["report"]["资源关联"], "网关直接核对")
 
     def test_reject_wrong_transaction_or_body(self):
         for key, value in (
@@ -123,6 +168,7 @@ class ReceiptTests(unittest.TestCase):
         for key, value in (
             ("renewal", True),
             ("automatic_retry", True),
+            ("includes_report", 1),
             ("amount", "1.00"),
             ("order", "PC" + "a" * 28),
             ("pay_before", "1999-01-01T00:00:00Z"),
